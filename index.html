@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VELDT — AI PROMPT ENGINE</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#07080f;--deep:#0b0d15;--card:#101318;--card2:#14181f;
+  --bd:#1c2230;--bd2:#232d3f;
+  --text:#e8edf6;--textmid:#8a98b4;--textdim:#3d4a62;
+  --accent:#c9845a;
+  --ff:'DM Sans',sans-serif;--fm:'DM Mono',monospace;--fh:'Bebas Neue',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;min-height:100%;background:var(--black);color:var(--text);font-family:var(--ff);font-size:14px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--deep)}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(7,8,15,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd)}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+.content{max-width:640px;margin:0 auto;padding:16px 14px 100px}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px}
+.hdr-brand{font-family:var(--fm);font-size:8px;letter-spacing:5px;color:var(--textdim);text-transform:uppercase;margin-bottom:3px}
+.hdr-title{font-family:var(--fh);font-size:22px;letter-spacing:3px;color:var(--text)}
+.hdr-meta{text-align:right;font-family:var(--fm);font-size:8px;color:var(--textdim);letter-spacing:2px;line-height:1.8}
+.persona-row{display:flex;gap:0;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.persona-row::-webkit-scrollbar{display:none}
+.persona-btn{flex:1 0 auto;min-width:0;padding:9px 8px;border:1px solid var(--bd);background:transparent;color:var(--textdim);font-family:var(--fm);font-size:8px;letter-spacing:1.5px;cursor:pointer;transition:all .18s;text-transform:uppercase;white-space:nowrap}
+.persona-btn:first-child{border-radius:3px 0 0 3px}
+.persona-btn:last-child{border-radius:0 3px 3px 0}
+.persona-btn.p-on{font-weight:700;color:#000}
+.platform-row{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.plat-btn{padding:5px 14px;background:transparent;border:1px solid var(--bd);color:var(--textdim);font-family:var(--fm);font-size:9px;letter-spacing:2px;cursor:pointer;border-radius:2px;transition:all .18s;text-transform:uppercase}
+.plat-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.04)}
+.img-note{margin-left:auto;font-family:var(--fm);font-size:8px;color:var(--textdim);letter-spacing:1px}
+.tabs{display:flex;border-bottom:1px solid var(--bd)}
+.tab{padding:9px 14px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--textdim);font-family:var(--fm);font-size:9px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;transition:all .18s;margin-bottom:-1px;white-space:nowrap}
+.tab.on{border-bottom-color:var(--accent);color:var(--accent)}
+.ttype-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ttype-btn{padding:6px 12px;background:transparent;border:1px solid var(--bd);color:var(--textdim);font-family:var(--fm);font-size:9px;letter-spacing:1px;cursor:pointer;border-radius:2px;display:flex;align-items:center;gap:5px;transition:all .18s;white-space:nowrap}
+.ttype-btn.on{font-weight:700;color:#000}
+.desc-box{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin-bottom:14px;font-family:var(--fm);font-size:10px;color:var(--textmid);line-height:1.7;border-radius:0 3px 3px 0}
+.opt-list{display:flex;flex-direction:column;gap:6px}
+.opt-btn{padding:12px 14px;background:transparent;border:1px solid var(--bd);color:var(--text);font-family:var(--fm);cursor:pointer;text-align:left;border-radius:3px;transition:all .18s;width:100%}
+.opt-btn.on{background:var(--card)}
+.opt-label{font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:4px;text-transform:uppercase}
+.opt-preview{font-size:8px;color:var(--textdim);line-height:1.6}
+.opt-btn.on .opt-preview{color:var(--textmid)}
+.cat-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.cat-btn{padding:5px 12px;background:transparent;border:1px solid var(--bd);color:var(--textdim);font-family:var(--fm);font-size:9px;letter-spacing:1px;cursor:pointer;border-radius:2px;transition:all .18s}
+.cat-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.04)}
+.sec-lbl{font-family:var(--fm);font-size:8px;letter-spacing:4px;color:var(--textdim);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--bd)}
+.status-card{background:var(--card);border:1px solid var(--bd);border-radius:3px;padding:14px;margin-bottom:18px}
+.status-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.status-row:last-child{margin-bottom:0}
+.pill-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.pill{padding:4px 10px;background:transparent;border:1px solid var(--bd);color:var(--textdim);font-family:var(--fm);font-size:8px;letter-spacing:1px;cursor:pointer;border-radius:2px;transition:all .18s;white-space:nowrap}
+.pill.on{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,.04)}
+.custom-input{width:100%;background:var(--deep);border:1px solid var(--bd);color:var(--text);padding:11px 12px;font-family:var(--fm);font-size:10px;line-height:1.7;resize:vertical;min-height:68px;outline:none;border-radius:3px;margin-bottom:16px;transition:border-color .2s}
+.custom-input:focus{border-color:var(--accent)}
+.custom-input::placeholder{color:var(--textdim)}
+.preview-box{background:var(--deep);border:1px solid var(--bd);padding:12px;max-height:200px;overflow-y:auto;border-radius:3px;margin-bottom:12px}
+.preview-text{font-family:var(--fm);font-size:8px;color:#525f78;white-space:pre-wrap;line-height:1.8;margin:0}
+.copy-btn{width:100%;padding:14px 0;border:none;font-family:var(--fm);font-size:11px;letter-spacing:4px;cursor:pointer;font-weight:700;border-radius:3px;transition:all .2s;text-transform:uppercase}
+.copy-btn.idle{background:var(--accent);color:#000}
+.copy-btn.done{background:#1a2e1e;color:#4ade80;border:1px solid #2a4e2e}
+.reset-btn{padding:13px 18px;background:transparent;border:1px solid var(--bd);color:var(--textdim);font-family:var(--fm);font-size:9px;letter-spacing:2px;cursor:pointer;border-radius:3px}
+.btn-row{display:flex;gap:8px}
+.btn-row .copy-btn{flex:1}
+.panel{display:none}
+.panel.on{display:block}
+.caption-block{background:var(--deep);border:1px solid var(--bd);border-radius:3px;padding:14px;font-family:var(--fm);font-size:11px;line-height:2.1;color:var(--textmid);white-space:pre-line;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-brand">Veldt Management</div>
+        <div class="hdr-title">AI PROMPT ENGINE</div>
+      </div>
+      <div class="hdr-meta">
+        <span id="accent-label" style="color:var(--accent)">NJ / NYC</span>
+        <span>2026</span>
+      </div>
+    </div>
+    <div class="persona-row" id="persona-row"></div>
+    <div class="platform-row">
+      <button class="plat-btn on" id="btn-grok" onclick="setPlatform('grok')">GROK</button>
+      <button class="plat-btn" id="btn-gemini" onclick="setPlatform('gemini')">GEMINI</button>
+      <div class="img-note">MIN 2 IMAGES ALWAYS</div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-tab="tease" onclick="setTab('tease',this)">TEASE</button>
+      <button class="tab" data-tab="locations" onclick="setTab('locations',this)">LOCATIONS</button>
+      <button class="tab" data-tab="vibes" onclick="setTab('vibes',this)">VIBES</button>
+      <button class="tab" data-tab="build" onclick="setTab('build',this)">BUILD</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="panel on" id="panel-tease">
+    <div class="ttype-row" id="ttype-row"></div>
+    <div class="desc-box" id="ttype-desc"></div>
+    <div class="opt-list" id="tease-opts"></div>
+    <div id="tease-preview-wrap" style="display:none;margin-top:18px"></div>
+  </div>
+  <div class="panel" id="panel-locations">
+    <div class="cat-row" id="loc-cats"></div>
+    <div class="opt-list" id="loc-opts"></div>
+  </div>
+  <div class="panel" id="panel-vibes">
+    <div style="font-family:var(--fm);font-size:8px;color:var(--textdim);letter-spacing:3px;margin-bottom:12px;text-transform:uppercase">Select a vibe — applies to current build</div>
+    <div class="opt-list" id="vibe-opts"></div>
+  </div>
+  <div class="panel" id="panel-build">
+    <div class="status-card" id="build-status"></div>
+    <div class="sec-lbl">Hair</div>
+    <div class="pill-wrap" id="hair-pills"></div>
+    <div class="sec-lbl">Outfit</div>
+    <div class="pill-wrap" id="outfit-pills"></div>
+    <div class="sec-lbl">Additional Direction</div>
+    <textarea class="custom-input" id="custom-note" placeholder="e.g. she's holding an iced coffee, it just rained, nails are dark red, she's leaving the mall..."></textarea>
+    <div class="sec-lbl">Full Prompt Preview</div>
+    <div class="preview-box"><pre class="preview-text" id="build-preview"></pre></div>
+    <div class="btn-row">
+      <button class="copy-btn idle" id="build-copy-btn" onclick="copyPrompt('build')">COPY PROMPT</button>
+      <button class="reset-btn" onclick="resetBuild()">RESET</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var PERSONAS = {
+  india: {
+    name: "INDIA THE GODDESS", handle: "@indythegoddess", color: "#c9845a",
+    grok: "Using the provided reference photo as the identity anchor, recreate this exact person in the scene described below.\n\nPRESERVE WITHOUT EXCEPTION: exact facial features, deep rich dark brown skin tone, small nose stud, delicate gold chain necklace, slim petite frame with small waist and full hips and large glutes and thick thighs, natural skin texture including visible pores and realistic skin variation and natural stretch marks on thighs. DO NOT smooth, lighten, filter, or alter the skin in any way. Makeup: glossy lips, subtle eye definition, no heavy contouring. Expression: direct, confident, slightly unbothered — never a wide smile. Result must be completely indistinguishable from a real iPhone photo. Ultra photorealistic 4K. No studio lighting. No stock photo energy. Real. Generate minimum 2 images.",
+    gemini: "Identity anchor: the person in the reference photo. Preserve exactly: deep rich dark brown skin with natural texture, visible pores, realistic stretch marks on thighs — do not smooth or alter. Body: slim petite frame, small waist, full hips, large glutes, thick thighs. Face: soft features, small nose stud, delicate gold chain, glossy lips, subtle eye definition, direct confident slightly distant expression — never wide smile. Photo aesthetic: real iPhone quality — lived in, natural lighting, not studio, not stock, not AI-looking. Ultra photorealistic 4K. Generate minimum 2 images.",
+    hair: ["long dark low ponytail","loose dark waves","space buns with baby hairs","burgundy box braids","red auburn loose curls","sleek dark straight","high bun laid edges","two strand twist out","kinky curly fro","long dark with highlights","butter blonde locs","dark brown blown out"],
+    outfits: ["black bodysuit","burgundy lace set","oversized white tee no pants","fitted black mini dress","black satin slip","black athletic set","cream ribbed lounge set","red fitted crop and high waist jeans","black thong bodysuit","chocolate brown ribbed set","black bike shorts and crop","white corset top and jeans","brown leather jacket and jeans","gold chain and black satin robe"]
+  },
+  angel: {
+    name: "ANGEL DIOR", handle: "@angeldior", color: "#a67cc9",
+    grok: "Using the provided reference photo as the identity anchor, recreate this exact person in the scene described below.\n\nPRESERVE WITHOUT EXCEPTION: exact facial features, light brown complexion with natural skin texture, visible tattoos on chest collarbone and arms, nose ring and septum piercing, dramatic eye makeup with volume lashes, long acrylic nails, slim curvy frame. DO NOT smooth or alter skin. Expression: editorial confidence, mysterious distance, aspirational fantasy — never overly happy or approachable. Makeup: dramatic lashes, bold eyes, glossy or matte lip. Photo quality: real iPhone selfie or candid. Ultra photorealistic 4K. No stock photo energy. Generate minimum 2 images.",
+    gemini: "Identity anchor: the person in the reference photo. Preserve exactly: light brown complexion with natural skin texture and pores, visible tattoos on chest collarbone and arms, nose ring, septum piercing, dramatic lash eye makeup, long acrylic nails, slim curvy frame. Expression: editorial confidence, she decides who gets close, aspirational and mysterious — never warm or approachable. Hair varies per prompt. Photo quality: real iPhone — not studio, not stock. Ultra photorealistic 4K. Generate minimum 2 images.",
+    hair: ["long black straight","silver grey bob","platinum blonde straight","dark blue black waves","honey blonde highlights","jet black high ponytail","burgundy body wave","ash grey middle part","blonde and black two tone","slicked back sleek","strawberry blonde beach waves","icy white lace front"],
+    outfits: ["black Calvin Klein bralette set","red sparkle mini dress","black lace bodysuit","grey ribbed crop and joggers","black strapless satin dress","brown leather two piece","black deep V bodysuit","white crop and black low rise jeans","black bunny fit","all black mirror selfie look","black corset and cargo pants","purple bodycon mini dress","chrome silver two piece"]
+  },
+  destiny: {
+    name: "DESTINY", handle: "@destinyofficial", color: "#d4814a",
+    grok: "Using the provided reference photo as the identity anchor, recreate this exact person in the scene described below.\n\nPRESERVE WITHOUT EXCEPTION: exact facial features, warm medium brown Dominican complexion with natural skin texture and pores, full lips, expressive eyes, natural body including curves and hips, any visible jewelry. DO NOT smooth, filter, or alter skin tone. Expression: bold, unapologetically confident, she arrived and the energy shifted — not aggressive but magnetic. Makeup: full glam or natural beat depending on scene, bold lip, defined eyes. Photo quality: real iPhone candid or posed. Ultra photorealistic 4K. No stock photo energy. Generate minimum 2 images.",
+    gemini: "Identity anchor: the person in the reference photo. Preserve exactly: warm medium brown Dominican complexion, natural skin texture, full lips, expressive eyes, natural curves. Expression: bold and commanding — she does not wait for permission and it shows in every image. Makeup: full or minimal depending on scene. Hair varies per prompt. Photo quality: real iPhone quality — not studio, not filtered. Ultra photorealistic 4K. Generate minimum 2 images.",
+    hair: ["long dark brown body wave","sleek black bone straight","caramel highlights blowout","high curly ponytail","dark brown kinky curls","auburn highlights loose waves","black slicked bun","honey ombre body wave","braided updo with baby hairs","tight dark brown ringlets","black poker straight middle part","burgundy long layers"],
+    outfits: ["white crop top and baggy jeans","black fitted maxi dress","colorful two piece coord","orange mini skirt set","black off shoulder bodysuit","fitted red jumpsuit","light wash denim set","black leather mini skirt and crop","tropical print two piece","brown ribbed set","black sports bra and leggings","gold body chain and black satin"]
+  },
+  yami: {
+    name: "YAMI", handle: "@yamirose", color: "#5ab8a8",
+    grok: "Using the provided reference photo as the identity anchor, recreate this exact person in the scene described below.\n\nPRESERVE WITHOUT EXCEPTION: exact facial features, Puerto Rican light-to-medium complexion with natural skin texture and pores, soft features with quiet intensity, any visible jewelry or piercings. DO NOT smooth or over-filter. Expression: mysterious and magnetic — she says little and commands everything. Not cold, but selective. Like she knows something you do not. Makeup: soft smoky eye, nude or dark lip, minimal contouring. Photo quality: real iPhone quality — moody lighting preferred, intimate settings. Ultra photorealistic 4K. No stock photo energy. Generate minimum 2 images.",
+    gemini: "Identity anchor: the person in the reference photo. Preserve exactly: Puerto Rican light-to-medium complexion, natural texture and pores, soft features with quiet magnetic intensity. Expression: selective and mysterious — she does not give everything away, and the restraint is the power. Moody and intimate energy over bright and loud. Makeup: soft, minimal, intentional. Hair varies per prompt. Photo quality: real iPhone, moody natural or low light preferred. Ultra photorealistic 4K. Generate minimum 2 images.",
+    hair: ["dark brown loose waves","black silky straight","dark messy bun","deep brown curtain bangs","black beach waves","dark maroon highlights","half up half down waves","sleek dark low ponytail","jet black long layers","dark brown textured natural","night black middle part blow out","dark chocolate spiral curls"],
+    outfits: ["black satin two piece","white lace bodysuit","dark green velvet mini dress","black oversized hoodie no pants","navy blue bodycon dress","black matching set","dark floral slip dress","black sheer top and high waist pants","dark plum ribbed set","black and grey athleisure","midnight blue satin robe","black lace bralette and high waist jeans"]
+  }
+};
+
+var TEASE_TYPES = [
+  {
+    name: "Comparison Hook", icon: "⚡", color: "#c8c050",
+    desc: "Highest converting format. Split image. Creates desire through contrast.",
+    prompts: [
+      {label:"Timeline vs Members", text:"Create a two panel split image. LEFT PANEL with subtle lowercase label 'timeline' at bottom: subject in casual fitted black outfit at mirror, neutral relaxed expression, everyday energy, natural lighting. RIGHT PANEL with subtle lowercase label 'members' at bottom: same subject same mirror, wearing fitted black lace bodysuit, back slightly arched, lips softly parted, intense direct eye contact, single dramatic warm side light creating shadows. Both panels iPhone quality. Natural skin texture. The contrast between what's free and what's paid must be visually undeniable."},
+      {label:"Front vs Back", text:"Create a side by side split image. LEFT: subject facing forward in full length mirror, form fitting black bodysuit, hand on hip, direct eye contact, glossy lips. RIGHT: same subject same outfit same mirror, back fully turned showing curves and glutes prominently, looking back over shoulder with knowing direct expression. Same setting both sides. Warm amber lighting. Natural skin texture. iPhone quality."},
+      {label:"Covered vs Barely", text:"Create a two panel split. LEFT: subject in oversized black t-shirt barely covering thighs, sitting on bed, legs visible, one knee pulled up, soft expression. RIGHT: same subject same position, wearing only a fitted black bodysuit with high cut legs, same expression, same lighting. The visual progression from covered to revealed must be clear and intentional. Natural skin texture throughout. iPhone quality."},
+      {label:"Casual vs Dressed", text:"Create a two panel comparison. LEFT: subject in oversized white t-shirt, no pants, sitting on edge of bed, morning light, relaxed candid expression. RIGHT: same subject same position, wearing fitted black bodysuit, confident arched posture, intense expression, same warm lighting. Natural skin texture both panels. Real iPhone quality."},
+      {label:"Hair Up vs Hair Down", text:"Create a split comparison. LEFT: subject with hair in sleek high bun, fitted black tank, clean minimal look, direct camera. RIGHT: same subject, hair loose and flowing down over shoulders, same outfit, warmer more magnetic expression. Same setting. Natural skin texture. iPhone quality. Hair down version must feel more intimate and desirable."},
+      {label:"Day vs Night Energy", text:"Create a before and after energy split. LEFT: subject in natural daylight, casual outfit, soft unbothered morning expression, window light, fresh faced. RIGHT: same subject at night, fitted black dress or bodysuit, makeup done, dramatic warm lamp light, intense direct expression. Same location different time. Natural skin texture. iPhone quality."},
+      {label:"Sitting vs Standing Arch", text:"Create a two panel split. LEFT: subject seated casually on edge of couch or bed, relaxed posture, everyday energy. RIGHT: same subject standing, back arched, glutes pushed prominently back in fitted black bodysuit, looking back at camera. The difference in intentional sensual energy must be clear. Natural skin texture. iPhone quality."},
+      {label:"Mirror vs Candid", text:"Create a split. LEFT: standard mirror selfie, casual outfit, phone in hand, everyday energy. RIGHT: candid style shot, no phone visible, dramatically lit, same subject in fitted black lace bodysuit from a slight distance, unaware-feeling but stunning. Natural skin texture. iPhone quality. The candid side must feel more intimate and real."}
+    ]
+  },
+  {
+    name: "Explicit Adjacent", icon: "🔥", color: "#e87a5a",
+    desc: "Censored-ready. Highest engagement. Post with CTA. DM every response within 30 mins.",
+    prompts: [
+      {label:"All Fours Arch — Maximum", text:"Subject on all fours on dark satin sheets, back deeply arched with glutes prominently high and round, wearing a black thong bodysuit, face turned looking directly back at camera over shoulder with an intense direct expression, lips slightly parted and glossy, hair falling to one side, dramatic single overhead warm light, deep shadows emphasizing curves. Natural skin texture throughout. iPhone close perspective quality. Generate 2 images minimum — one tighter crop, one wider."},
+      {label:"Standing Arch at Mirror", text:"Subject standing at floor mirror, back deeply arched, glutes pushed prominently back, wearing black thong bodysuit, one hand on mirror, one on hip, looking at camera through mirror with intense direct expression, lips slightly parted, dramatic warm side lighting, deep shadow on arched back side. The arch must be intentional and pronounced. Natural skin texture. iPhone mirror quality."},
+      {label:"Over The Shoulder Full Back", text:"Subject standing with back fully to camera, wearing black thong bodysuit, full back and glutes visible and prominent, back naturally arched, head turned looking back over shoulder directly at camera with direct knowing expression, hair falling over one shoulder, warm side lighting emphasizing curves and natural skin texture. iPhone quality."},
+      {label:"Floor Arch Lying Stomach", text:"Subject lying face down on white plush rug or dark satin sheets, back arched so glutes are prominently elevated, wearing only a black thong, chin resting on crossed forearms, looking directly at camera with soft intense expression, lips glossy, hair loose around face, warm amber floor lighting casting golden glow on skin. Natural skin texture on back and legs. Realistic iPhone quality."},
+      {label:"Shower Door Silhouette", text:"Subject standing behind frosted glass shower door, silhouette clearly visible, curves defined by backlight, steam creating atmosphere, face visible turning toward camera through glass with direct expression, warm steam lighting. Platform safe. Natural skin texture where visible. iPhone candid quality."},
+      {label:"Kissy Face Close Low Angle", text:"Close portrait low angle looking slightly up, subject's face filling frame, lips in full pout kiss directly toward camera, eyes slightly lowered and heavy, one hand under chin or touching cheek, warm light catching lip gloss, blurred intimate background, natural skin texture on face. iPhone portrait quality."},
+      {label:"Bed — On Back Legs Up", text:"Subject lying on back on dark sheets, legs raised and slightly bent at knees creating elongated silhouette, wearing fitted black bodysuit, one arm above head one at side, head turned slightly toward camera with soft direct expression, warm overhead lamp light. Natural skin texture on legs and face. iPhone quality."},
+      {label:"Wall Press Profile", text:"Subject pressing palms flat against wall, back arched pushing glutes prominently back, side profile view showing full silhouette of curves, wearing fitted black bodysuit, head turned toward camera with direct expression, dramatic side lighting emphasizing the arch and curves. Natural skin texture. iPhone profile quality."},
+      {label:"Kneeling Arch Floor", text:"Subject kneeling on plush rug or carpet, back deeply arched, sitting back on heels with glutes resting, wearing black lace bodysuit, chest forward, one hand through hair, looking directly at camera with heavy lidded direct expression, warm low lamp light casting shadows. Natural skin texture. iPhone quality. Generate 2 images — one closer, one wider."},
+      {label:"Leaning Counter From Behind", text:"Subject leaning forward onto bathroom or kitchen counter, back arched, glutes pushed prominently back, wearing only black thong or thong bodysuit, looking back over shoulder at camera through mirror or directly, one hand on counter, warm overhead light, natural skin texture on back and legs. iPhone bathroom quality."}
+    ]
+  },
+  {
+    name: "GFE Lifestyle", icon: "🤍", color: "#7ab8c9",
+    desc: "Intimate real moments. Makes him feel like he's seeing what only close people see. Drives obsession.",
+    prompts: [
+      {label:"Morning Bed Wake Up", text:"Subject lying in bed, white or cream sheets, soft natural morning window light, wearing oversized white t-shirt, hair loosely down or slightly messy from sleep, looking directly at camera with soft warm intimate expression — as if looking at someone lying next to her, one arm extended slightly toward camera. Natural skin texture on face and arms. iPhone candid quality. The intimacy must feel completely real."},
+      {label:"Passenger Princess", text:"Subject in passenger seat of a car, seat belt across body naturally, one hand resting on thigh nails visible, looking out the window at passing city or highway then back at camera with unbothered relaxed expression, golden afternoon light or dusk light coming through window, blurred NJ or NYC streets outside, fitted casual outfit. Natural skin texture. iPhone car quality."},
+      {label:"Late Night Vibe", text:"Subject lying in bed at night, only nightstand lamp on casting warm low amber light, wearing black satin set, phone in hand, looking directly at camera with late night direct expression — as if she just put the phone down to look at someone, slightly tired but magnetic. Natural skin texture. iPhone intimate quality."},
+      {label:"Kitchen Counter Morning", text:"Subject sitting on kitchen counter, legs swinging or dangling, wearing oversized black t-shirt and underwear or shorts, morning or afternoon light from nearby window, holding iced coffee or mug, looking at camera with relaxed soft real expression. Natural skin texture on legs. iPhone candid quality."},
+      {label:"Rooftop Golden Hour", text:"Subject on rooftop at golden hour, NYC or NJ skyline behind her, wearing fitted black bodysuit and black jeans, leaning against railing with one arm, golden warm light catching skin and hair, looking at camera with confident direct expression. Natural skin texture. iPhone outdoor quality."},
+      {label:"Getting Ready Vanity", text:"Subject at bathroom vanity with Hollywood mirror lights, leaning slightly forward applying lip gloss or touching face, wearing fitted black tank or satin robe, warm vanity bulb lighting catching skin and lip gloss, looking at own reflection then at camera through mirror with knowing soft expression. Natural skin texture on face. iPhone candid quality."},
+      {label:"Candlelit Date Energy", text:"Subject at intimate dinner table, candlelight only illuminating her face, wine glass near, wearing fitted black dress, hair down, leaning forward slightly on elbows, looking directly at camera with direct warm expression as if looking at someone across the table. Natural texture. iPhone quality."},
+      {label:"City Street Walking", text:"Street photography style. Subject walking on NYC or NJ street — could be Harlem, DUMBO, Hoboken waterfront, Newark — turning to look back at camera over shoulder with a small knowing expression, wearing a fitted or casual black outfit, natural street lighting, city life blurred behind her. Natural skin texture. iPhone street candid quality."},
+      {label:"Reading in Bed Sunday", text:"Subject lying on stomach in bed with a book or phone, Sunday afternoon energy, soft window light, wearing an oversized shirt, bare legs visible, looking up from what she was reading directly at camera with a soft slightly surprised expression as if she just noticed you there. Natural skin texture. iPhone intimate candid quality."},
+      {label:"Post Shower Moment", text:"Subject standing near bathroom or bedroom mirror immediately post shower, wearing a white or cream towel wrapped around body, hair slightly damp, skin naturally dewy and glowing, looking at camera through mirror or directly with a soft comfortable expression. No heavy makeup. Natural glowing skin. Real iPhone quality. The intimacy of this private moment must feel authentic."},
+      {label:"Gym Post Workout", text:"Subject in gym or at home after working out, athletic two piece or sports bra and leggings, natural sweat on forehead and chest, hair up in messy ponytail or bun, looking at camera in gym mirror with confident satisfied expression, gym equipment in background. Natural skin texture. iPhone gym quality."},
+      {label:"Couch Night In", text:"Subject curled on couch in dim living room, TV light casting soft blue glow, wearing comfortable fitted black shorts set or oversized tee, feet tucked under, holding remote or phone, looking directly at camera with a warm late night invite expression. Candles or lamp nearby. Natural skin texture. iPhone cozy quality."}
+    ]
+  },
+  {
+    name: "Caption Bank", icon: "✍️", color: "#7ac9a0",
+    desc: "Ready-to-post captions. All lowercase. Under 12 words. No hashtags.",
+    prompts: [
+      {label:"Comparison Hooks", text:"which one 🖤\nyou already know which one you'd pick.\nleft or right? be honest.\nthe difference is yours to see.\ntimeline vs what they get in my dms.\nsome things stay off the timeline.\nfree version vs the real thing.\nthis one's not for everyone."},
+      {label:"Tease Captions", text:"hit my dms. you won't regret it 📥\nnot everything makes it to the timeline.\ni don't share this with everyone.\nyou look like you'd appreciate this.\nbold enough to say something? 😏\nsome of you already know where to find me.\nask nicely and see what happens.\ni'm in a sharing mood. almost."},
+      {label:"GFE / Soft Life", text:"woke up like this and i'm not sorry.\nyou should see what you're missing.\ni want someone to be obsessed with me.\nthe ones who know, know.\ngood morning to everyone who deserves it.\nthinking about something. dm me.\nimagine waking up to this.\nyou already know the vibe."},
+      {label:"Obsession Bait", text:"i hope you're thinking about me.\nsave this. you'll come back to it.\nbe honest. you thought about it.\nthis stays in your head. that's the point.\nyou'd never admit it but i know.\ni'm not for everyone. that's fine.\nyou keep coming back. i notice.\nsomething about me stays with you."},
+      {label:"City / Culture", text:"nj bred. ny energy. different breed.\nthe city always gets the best version of me.\nlocals know. out of towners figure it out.\nnobody moves like this where you're from.\njust a girl from jersey doing girl things.\nthe skyline hits different when it's yours.\nnj to ny and back. this is home.\ncity girl era. no going back."},
+      {label:"Latina Energy", text:"caliente and i know it 🔥\ncon sabor y con clase. always.\nboricua magic is real and i have it.\nthe culture made me this way.\nno translation needed.\ndominicana energy hits different.\nmi isla runs through everything i do.\nlatina women built different. science."},
+      {label:"Late Night", text:"still up. thinking about you.\nit's late and i'm in a mood.\nnot everyone gets the late night version.\nyou caught me at the right time.\neverybody sleeping except the right ones.\nnighttime energy is a different me entirely."},
+      {label:"Confidence", text:"i don't explain myself. i just show up.\nnot hard to love. hard to replace.\nthe audacity to look this good for free.\ni chose myself and i choose myself daily.\neffortless is a practice i've been doing.\ni know what i am. do you?"}
+    ]
+  }
+];
+
+var LOCATIONS = [
+  {cat:"NJ", emoji:"🌆", places:[
+    {name:"Edgewater Waterfront", p:"Edgewater New Jersey waterfront promenade, Manhattan skyline directly across the Hudson River, golden hour warm light reflecting off water, luxury high rises behind, upscale NJ energy"},
+    {name:"Hoboken Waterfront", p:"Hoboken New Jersey waterfront, lower Manhattan financial district glass towers across river, cobblestone waterfront park, warm evening light, NYC visible in full"},
+    {name:"American Dream Mall", p:"American Dream Mall East Rutherford New Jersey interior, luxury mall corridors, high end store fronts, clean modern lighting, upscale Bergen County shopping energy"},
+    {name:"Jersey City Rooftop", p:"Jersey City rooftop terrace, Exchange Place glass towers surrounding, lower Manhattan across the river, dramatic urban skyline at golden hour or night"},
+    {name:"Palisades Cliff", p:"Palisades Interstate Park New Jersey cliff edge, Hudson River valley below, expansive open sky, NYC skyline visible in distance, powerful natural setting"},
+    {name:"Newark City Street", p:"Newark New Jersey urban street, real NJ city energy, brownstone buildings, authentic culture, grittier real street environment, warm afternoon light"},
+    {name:"Montclair Downtown", p:"Montclair New Jersey downtown, tree lined walkable street, boutique storefronts, warm upscale suburban NJ energy, golden afternoon light"},
+    {name:"Asbury Park Boardwalk", p:"Asbury Park New Jersey oceanfront boardwalk, Atlantic Ocean behind, vintage boardwalk energy, indie cultural NJ aesthetic, warm coastal light"}
+  ]},
+  {cat:"NYC", emoji:"🗽", places:[
+    {name:"DUMBO Brooklyn", p:"DUMBO Brooklyn under the Manhattan Bridge, iconic iron arch overhead, cobblestone streets, wet reflection possible, NYC energy, golden hour between buildings"},
+    {name:"Williamsburg Rooftop", p:"Williamsburg Brooklyn rooftop, Williamsburg Bridge visible, sweeping Brooklyn and Manhattan panorama at sunset, water towers, urban loft rooftop energy"},
+    {name:"Harlem Brownstone", p:"Harlem New York City brownstone stoop, classic NYC architecture, tree lined block, authentic Black New York culture energy, warm afternoon light on brick"},
+    {name:"Central Park", p:"Central Park New York City, Bow Bridge or Bethesda Fountain area, tree canopy, natural beauty inside the city, peaceful elite environment"},
+    {name:"Manhattan Penthouse", p:"Luxury Manhattan penthouse, floor to ceiling windows, 360 NYC skyline at night, city lights below, modern designer interior, wealth signal"},
+    {name:"High Line", p:"The High Line elevated park Manhattan, city buildings framing both sides, urban garden pathway, NYC skyline visible, modern elevated energy"},
+    {name:"Lower East Side", p:"Lower East Side Manhattan, street art murals behind, urban downtown culture, real street life, evening warm light on brick buildings"},
+    {name:"Bronx Street", p:"South Bronx or Grand Concourse area, authentic NYC outer borough energy, real street culture, brownstone and apartment buildings, NYC grit and authenticity"}
+  ]},
+  {cat:"TRANSPORT", emoji:"🚗", places:[
+    {name:"Passenger Princess", p:"Passenger seat of a luxury or everyday car, seat belt natural, window showing blurred NJ or NYC streets or highway, golden light through window, nails visible, unbothered passenger energy"},
+    {name:"NYC Subway Platform", p:"New York City subway platform, yellow warning line, blurred train arriving or departing, authentic underground NYC energy, fluorescent and ambient light mix"},
+    {name:"MTA Bus Window", p:"On a New York City MTA bus, seated by window, city blocks and streets passing outside, authentic NYC commuter culture energy, real urban life through glass"},
+    {name:"NYC Yellow Taxi", p:"Inside a New York City yellow taxi backseat, city blocks moving past the window, NYC street life outside the glass, warm interior versus busy city outside"},
+    {name:"Gas Station Night", p:"Gas station at night, bright overhead canopy lights, car behind subject, NJ or NYC suburban setting, fluorescent and warm light mix, authentic real life moment"},
+    {name:"Highway Passenger", p:"Passenger seat on open highway, speed blur outside window, leaving NYC or NJ, freedom energy, golden hour or dusk through window"}
+  ]},
+  {cat:"LIFESTYLE", emoji:"✨", places:[
+    {name:"Luxury Hotel Bed", p:"Luxury hotel room, crisp white bedding, high floor city view window, warm lamp light, aspirational elevated lifestyle energy"},
+    {name:"Rooftop Bar", p:"Rooftop bar at dusk, city skyline panorama behind, cocktail nearby, warm string lights, upscale rooftop lounge, NYC or Jersey City"},
+    {name:"Restaurant Booth", p:"Dimly lit upscale restaurant booth, candle on table, wine glass nearby, warm amber restaurant lighting, NYC or NJ fine dining, date night energy"},
+    {name:"Bathroom Vanity", p:"Bathroom vanity with Hollywood mirror lights, getting ready energy, beauty products on counter, warm bulb lighting catching skin and gloss, intimate morning moment"},
+    {name:"Gym Mirror", p:"Gym mirror selfie, weights and equipment visible behind, post workout energy, athletic lighting, confident after workout expression, realistic sweat on skin"},
+    {name:"Nail Salon Close", p:"Close shot at nail salon, fresh acrylic or gel set drying under UV lamp, nail technician hands in background, salon lighting, lifestyle detail shot"},
+    {name:"Outdoor Pool", p:"Luxury outdoor pool, lounge chair, blue water behind, warm direct sunlight, resort or high rise pool energy, vacation lifestyle aesthetic"}
+  ]}
+];
+
+var VIBES = [
+  {name:"Unbothered Queen", p:"She does not need your attention and it shows. Completely relaxed confident posture. Direct expression that communicates she knows her worth without saying a word. Zero effort being made to impress anyone."},
+  {name:"Passenger Princess", p:"Relaxed luxury passenger energy. Phone in hand. Looking out window or directly at camera. Effortlessly glamorous in transit. Nails catching light. Unbothered and comfortable. The city moves around her."},
+  {name:"Late Night Out", p:"Dressed and ready. Night city energy behind her. Makeup done. Hair right. Either going somewhere or just leaving somewhere. The confident feminine energy of a woman whose night is just starting."},
+  {name:"City Girl", p:"Fully in her element in the city. Streets behind her. NJ and NYC culture dripping from every detail. The way she stands. The swag in her posture. This is her city and everyone moving through it knows it."},
+  {name:"Soft Life", p:"Living the soft life and not apologizing for it. Everything is comfortable and beautiful around her. No stress visible. Luxury in the small details. The life she built intentionally for herself."},
+  {name:"Baddie Aura", p:"Full baddie energy. Outfit on point. Hair done. Nails done. Confidence radiating from the image. She walked in and the room shifted. No apology for taking up space. She is the moment."},
+  {name:"Mysterious Pull", p:"Not giving everything away. Looking away or only partial face visible. Letting the imagination fill in the gaps. Less is more. The mystery pulls you in harder than anything obvious could."},
+  {name:"Obsession Bait", p:"The kind of image that gets saved and stared at. Something about her pulls you in and you cannot name what it is. Quiet magnetism. She did not try too hard and that is exactly why you cannot stop looking."},
+  {name:"GFE Morning", p:"Girlfriend experience morning energy. She just woke up and she still looks like this. Intimate domestic realness. Makes you wish you were there. Warm and soft and completely unguarded."},
+  {name:"NYC Drip", p:"Full NYC energy. The swag is specific to this city and this culture. The way she holds herself. The background confirms exactly where she is. This is New York. This is what it actually looks like."},
+  {name:"Latina Fire", p:"The energy is cultural and it is not subtle. She carries the rhythm of her island in every movement. Passion without trying. Confidence that is inherited not performed. You feel it before you understand it."},
+  {name:"Editorial Cold", p:"High fashion energy. Cold, precise, beautiful in a way that feels intentional and curated. She is not trying to be warm. The distance is the point. Like a magazine page that somehow got into your DMs."},
+  {name:"Slow Burn", p:"She gives you enough to want more and not enough to feel satisfied. The tension in the image is intentional. Something is about to happen or just happened and you are not sure which. You have to keep looking."},
+  {name:"Night Energy", p:"Late night specific energy. Dim warm lighting. The city or the room at night. She is still up and she is at her most magnetic after midnight. The image feels like a secret."}
+];
+
+// ── STATE ──
+var S = {
+  persona: "india", platform: "grok", tab: "tease",
+  teaseTypeIdx: 0, selectedTease: null,
+  locCatIdx: 0, selectedLoc: null,
+  selectedVibe: null, selectedHair: null, selectedOutfit: null
+};
+
+// ── HELPERS ──
+function esc(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function accent() { return PERSONAS[S.persona].color; }
+function setAccent() {
+  document.documentElement.style.setProperty("--accent", accent());
+  var al = document.getElementById("accent-label");
+  if (al) al.style.color = accent();
+}
+
+// ── PROMPT BUILDER ──
+function buildPrompt() {
+  var tt = TEASE_TYPES[S.teaseTypeIdx];
+  if (tt.name === "Caption Bank") {
+    return S.selectedTease ? S.selectedTease.text : "Select a caption category above.";
+  }
+  if (!S.selectedTease) return "[UPLOAD REFERENCE PHOTO FIRST]\n\nSelect a tease type and pose to generate your prompt.";
+  var ref = PERSONAS[S.persona][S.platform];
+  var out = "[UPLOAD REFERENCE PHOTO FIRST]\n\n" + ref;
+  out += "\n\nSCENE / POSE DIRECTION:\n" + S.selectedTease.text;
+  if (S.selectedLoc) out += "\n\nSETTING: " + S.selectedLoc.p;
+  if (S.selectedVibe) out += "\n\nENERGY: " + S.selectedVibe.p;
+  if (S.selectedHair) out += "\n\nHAIR: " + S.selectedHair;
+  if (S.selectedOutfit) out += "\n\nOUTFIT: " + S.selectedOutfit;
+  var cn = document.getElementById("custom-note");
+  if (cn && cn.value.trim()) out += "\n\nADDITIONAL DIRECTION: " + cn.value.trim();
+  return out;
+}
+
+// ── PERSONA ──
+function renderPersonaRow() {
+  var keys = Object.keys(PERSONAS);
+  var row = document.getElementById("persona-row");
+  row.innerHTML = keys.map(function(k, i) {
+    var p = PERSONAS[k];
+    var isOn = S.persona === k;
+    var radius = i === 0 ? "3px 0 0 3px" : i === keys.length - 1 ? "0 3px 3px 0" : "0";
+    return '<button class="persona-btn' + (isOn ? " p-on" : "") + '" '
+      + 'style="border-radius:' + radius + ';'
+      + (isOn ? "background:" + p.color + ";border-color:" + p.color + ";color:#000;" : "")
+      + '" onclick="setPersona(\'' + k + '\')">' + p.name + '</button>';
+  }).join("");
+}
+
+window.setPersona = function(p) {
+  S.persona = p;
+  S.selectedHair = null;
+  S.selectedOutfit = null;
+  setAccent();
+  renderPersonaRow();
+  renderHairOutfit();
+  renderBuildStatus();
+  refreshPreviews();
+};
+
+// ── PLATFORM ──
+window.setPlatform = function(p) {
+  S.platform = p;
+  document.getElementById("btn-grok").classList.toggle("on", p === "grok");
+  document.getElementById("btn-gemini").classList.toggle("on", p === "gemini");
+  refreshPreviews();
+};
+
+// ── TABS ──
+window.setTab = function(t, btn) {
+  S.tab = t;
+  document.querySelectorAll(".panel").forEach(function(el) { el.classList.remove("on"); });
+  var panel = document.getElementById("panel-" + t);
+  if (panel) panel.classList.add("on");
+  document.querySelectorAll(".tab").forEach(function(b) { b.classList.remove("on"); });
+  if (btn) btn.classList.add("on");
+  else {
+    var b = document.querySelector('.tab[data-tab="' + t + '"]');
+    if (b) b.classList.add("on");
+  }
+  if (t === "build") { renderBuildStatus(); refreshPreviews(); }
+};
+
+// ── COPY ──
+window.copyPrompt = function(src) {
+  var txt = buildPrompt();
+  var fallback = function() {
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(ta);
+  };
+  var done = function() {
+    var btn = document.getElementById(src + "-copy-btn");
+    if (!btn) return;
+    var orig = btn.textContent;
+    btn.textContent = "COPIED \u2713";
+    btn.classList.remove("idle"); btn.classList.add("done");
+    setTimeout(function() {
+      btn.textContent = orig;
+      btn.classList.add("idle"); btn.classList.remove("done");
+    }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(function() { fallback(); done(); });
+  } else { fallback(); done(); }
+};
+
+window.resetBuild = function() {
+  S.selectedTease = null; S.selectedLoc = null; S.selectedVibe = null;
+  S.selectedHair = null; S.selectedOutfit = null;
+  var cn = document.getElementById("custom-note");
+  if (cn) cn.value = "";
+  renderAll();
+};
+
+// ── TEASE ──
+function renderTteaseTypes() {
+  var row = document.getElementById("ttype-row");
+  row.innerHTML = TEASE_TYPES.map(function(tt, i) {
+    var on = S.teaseTypeIdx === i;
+    return '<button class="ttype-btn' + (on ? " on" : "") + '" '
+      + 'style="background:' + (on ? tt.color : "transparent") + ';border-color:' + (on ? tt.color : "var(--bd)") + ';color:' + (on ? "#000" : "var(--textdim)") + '"'
+      + ' onclick="selectTeaseType(' + i + ')"><span style="font-size:12px">' + tt.icon + "</span><span>" + tt.name + "</span></button>";
+  }).join("");
+  var tt = TEASE_TYPES[S.teaseTypeIdx];
+  var db = document.getElementById("ttype-desc");
+  if (db) { db.style.borderLeftColor = tt.color; db.textContent = tt.desc; }
+  renderTeaseOpts();
+}
+
+window.selectTeaseType = function(i) {
+  S.teaseTypeIdx = i; S.selectedTease = null;
+  renderTteaseTypes();
+  var wrap = document.getElementById("tease-preview-wrap");
+  if (wrap) wrap.style.display = "none";
+};
+
+function renderTeaseOpts() {
+  var tt = TEASE_TYPES[S.teaseTypeIdx];
+  var list = document.getElementById("tease-opts");
+  list.innerHTML = tt.prompts.map(function(pr) {
+    var on = S.selectedTease && S.selectedTease.label === pr.label;
+    var preview = tt.name === "Caption Bank"
+      ? pr.text.split("\n")[0] + " ..."
+      : pr.text.substring(0, 100) + "...";
+    return '<button class="opt-btn' + (on ? " on" : "") + '" '
+      + 'style="' + (on ? "border-color:" + tt.color + ";color:" + tt.color : "") + '"'
+      + ' data-label="' + esc(pr.label) + '" onclick="selectTease(this.dataset.label)">'
+      + '<div class="opt-label">' + esc(pr.label) + '</div>'
+      + '<div class="opt-preview">' + esc(preview) + '</div></button>';
+  }).join("");
+}
+
+window.selectTease = function(label) {
+  var tt = TEASE_TYPES[S.teaseTypeIdx];
+  var pr = null;
+  for (var i = 0; i < tt.prompts.length; i++) {
+    if (tt.prompts[i].label === label) { pr = tt.prompts[i]; break; }
+  }
+  S.selectedTease = (S.selectedTease && S.selectedTease.label === label) ? null : pr;
+  renderTeaseOpts();
+  var wrap = document.getElementById("tease-preview-wrap");
+  if (!wrap) return;
+  if (!S.selectedTease) { wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  if (tt.name === "Caption Bank") {
+    wrap.innerHTML = '<div class="sec-lbl">Captions</div>'
+      + '<div class="caption-block">' + esc(S.selectedTease.text) + '</div>'
+      + '<div class="btn-row"><button class="copy-btn idle" id="tease-copy-btn" onclick="copyPrompt(\'tease\')">COPY CAPTIONS</button></div>';
+  } else {
+    wrap.innerHTML = '<div class="sec-lbl">Generated Prompt</div>'
+      + '<div class="preview-box"><pre class="preview-text" id="tease-preview"></pre></div>'
+      + '<button class="copy-btn idle" id="tease-copy-btn" onclick="copyPrompt(\'tease\')">COPY PROMPT</button>';
+    var tp = document.getElementById("tease-preview");
+    if (tp) tp.textContent = buildPrompt();
+  }
+};
+
+// ── LOCATIONS ──
+function renderLocations() {
+  var cats = document.getElementById("loc-cats");
+  cats.innerHTML = LOCATIONS.map(function(cat, i) {
+    var on = S.locCatIdx === i;
+    return '<button class="cat-btn' + (on ? " on" : "") + '" onclick="selectLocCat(' + i + ')">' + cat.emoji + " " + cat.cat + "</button>";
+  }).join("");
+  var opts = document.getElementById("loc-opts");
+  opts.innerHTML = LOCATIONS[S.locCatIdx].places.map(function(pl) {
+    var on = S.selectedLoc && S.selectedLoc.name === pl.name;
+    return '<button class="opt-btn' + (on ? " on" : "") + '" '
+      + 'style="' + (on ? "border-color:var(--accent);color:var(--accent)" : "") + '"'
+      + ' data-name="' + esc(pl.name) + '" onclick="selectLoc(this.dataset.name)">'
+      + '<div class="opt-label">' + esc(pl.name) + '</div>'
+      + '<div class="opt-preview">' + esc(pl.p.substring(0, 90)) + '...</div></button>';
+  }).join("");
+}
+
+window.selectLocCat = function(i) { S.locCatIdx = i; renderLocations(); };
+
+window.selectLoc = function(name) {
+  var pl = null;
+  for (var i = 0; i < LOCATIONS[S.locCatIdx].places.length; i++) {
+    if (LOCATIONS[S.locCatIdx].places[i].name === name) { pl = LOCATIONS[S.locCatIdx].places[i]; break; }
+  }
+  S.selectedLoc = (S.selectedLoc && S.selectedLoc.name === name) ? null : pl;
+  renderLocations();
+  if (S.selectedLoc) setTab("build", null);
+};
+
+// ── VIBES ──
+function renderVibes() {
+  var opts = document.getElementById("vibe-opts");
+  opts.innerHTML = VIBES.map(function(v) {
+    var on = S.selectedVibe && S.selectedVibe.name === v.name;
+    return '<button class="opt-btn' + (on ? " on" : "") + '" '
+      + 'style="' + (on ? "border-color:var(--accent);color:var(--accent)" : "") + '"'
+      + ' data-name="' + esc(v.name) + '" onclick="selectVibe(this.dataset.name)">'
+      + '<div class="opt-label">' + esc(v.name) + '</div>'
+      + '<div class="opt-preview">' + esc(v.p.substring(0, 90)) + '...</div></button>';
+  }).join("");
+}
+
+window.selectVibe = function(name) {
+  var vb = null;
+  for (var i = 0; i < VIBES.length; i++) {
+    if (VIBES[i].name === name) { vb = VIBES[i]; break; }
+  }
+  S.selectedVibe = (S.selectedVibe && S.selectedVibe.name === name) ? null : vb;
+  renderVibes();
+  if (S.selectedVibe) setTab("build", null);
+};
+
+// ── HAIR / OUTFIT ──
+function renderHairOutfit() {
+  var p = PERSONAS[S.persona];
+  var hp = document.getElementById("hair-pills");
+  hp.innerHTML = p.hair.map(function(h) {
+    return '<button class="pill' + (S.selectedHair === h ? " on" : "") + '" data-h="' + esc(h) + '" onclick="selHair(this.dataset.h)">' + esc(h) + "</button>";
+  }).join("");
+  var op = document.getElementById("outfit-pills");
+  op.innerHTML = p.outfits.map(function(o) {
+    return '<button class="pill' + (S.selectedOutfit === o ? " on" : "") + '" data-o="' + esc(o) + '" onclick="selOutfit(this.dataset.o)">' + esc(o) + "</button>";
+  }).join("");
+}
+
+window.selHair = function(h) {
+  S.selectedHair = S.selectedHair === h ? null : h;
+  renderHairOutfit(); refreshPreviews(); renderBuildStatus();
+};
+window.selOutfit = function(o) {
+  S.selectedOutfit = S.selectedOutfit === o ? null : o;
+  renderHairOutfit(); refreshPreviews(); renderBuildStatus();
+};
+
+// ── BUILD STATUS ──
+function renderBuildStatus() {
+  var rows = [
+    {key:"TEASE TYPE", val: S.selectedTease ? S.selectedTease.label : null, req: true},
+    {key:"LOCATION",   val: S.selectedLoc   ? S.selectedLoc.name   : null, req: false},
+    {key:"VIBE",       val: S.selectedVibe  ? S.selectedVibe.name  : null, req: false},
+    {key:"HAIR",       val: S.selectedHair,                                 req: false},
+    {key:"OUTFIT",     val: S.selectedOutfit,                               req: false}
+  ];
+  var el = document.getElementById("build-status");
+  el.innerHTML = '<div class="sec-lbl" style="margin-bottom:10px">Build Status</div>'
+    + rows.map(function(r) {
+      var dot = r.val ? "●" : "○";
+      var dotC = r.val ? "#4ade80" : (r.req ? "var(--red)" : "var(--textdim)");
+      var valC = r.val ? "var(--accent)" : (r.req ? "#c04050" : "var(--textdim)");
+      var valTxt = r.val || (r.req ? "REQUIRED — go to Tease tab" : "not selected");
+      return '<div class="status-row">'
+        + '<span style="font-size:8px;width:12px;flex-shrink:0;color:' + dotC + '">' + dot + '</span>'
+        + '<span style="font-family:var(--fm);font-size:7px;letter-spacing:2px;color:var(--textdim);text-transform:uppercase;width:70px;flex-shrink:0">' + r.key + '</span>'
+        + '<span style="font-family:var(--fm);font-size:9px;color:' + valC + ';letter-spacing:.5px">' + esc(valTxt) + '</span>'
+        + '</div>';
+    }).join("");
+}
+
+// ── PREVIEWS ──
+function refreshPreviews() {
+  var bp = document.getElementById("build-preview");
+  if (bp) bp.textContent = buildPrompt();
+  var tp = document.getElementById("tease-preview");
+  if (tp && S.selectedTease) tp.textContent = buildPrompt();
+}
+
+// ── RENDER ALL ──
+function renderAll() {
+  setAccent();
+  renderPersonaRow();
+  renderTteaseTypes();
+  renderLocations();
+  renderVibes();
+  renderHairOutfit();
+  renderBuildStatus();
+  refreshPreviews();
+}
+
+// ── INIT ──
+document.addEventListener("DOMContentLoaded", function() {
+  var cn = document.getElementById("custom-note");
+  if (cn) cn.addEventListener("input", function() { refreshPreviews(); renderBuildStatus(); });
+  renderAll();
+});
+</script>
+</body>
+</html>
